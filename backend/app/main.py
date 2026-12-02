@@ -8,7 +8,7 @@ import requests
 
 load_dotenv()
 
-SELECTED_MODEL = "gpt-oss:120b"
+SELECTED_MODEL = "qwen3:14b"
 API_KEY = os.environ.get("OLLAMA_API_KEY")
 
 app = FastAPI()
@@ -49,12 +49,13 @@ async def chat(websocket: WebSocket):
 
         # Handling the initial prompt response stream
         initial_stream = ollama.AsyncClient(
-            host="https://ollama.com", headers={"Authorization": API_KEY}
+                host="192.168.1.13:11434"
         ).chat(
             model=SELECTED_MODEL,
             messages=messages,
             tools=ollama_tools_list,
             stream=True,
+            think=False
         )
 
         async for chunk in await initial_stream:
@@ -91,9 +92,9 @@ async def chat(websocket: WebSocket):
                 messages.append(message)
 
             secondary_response_stream = ollama.AsyncClient(
-                host="https://ollama.com", headers={"Authorization": API_KEY}
+                host="192.168.1.13:11434"
             ).chat(
-                model=SELECTED_MODEL, messages=messages, tools=ollama_tools_list, stream=True
+                model=SELECTED_MODEL, messages=messages, tools=ollama_tools_list, stream=True, think=False
             )
             async for chunk in await secondary_response_stream:
                 await websocket.send_text(chunk["message"]["content"])
@@ -237,5 +238,3 @@ def get_system_prompt(available_tools):
         mysliwczykrafal@gmail.com
         """
     return SYSTEM_PROMPT
-
-
